@@ -1,0 +1,229 @@
+{
+ "date": "2026-12-07",
+ "window_days": 14,
+ "date_range": "2026-11-23 to 2026-12-07",
+ "items_analysed": [
+  "43126704",
+  "43126604",
+  "43123036",
+  "43109241",
+  "43130178",
+  "43126611",
+  "43126605",
+  "43119393",
+  "43107884",
+  "43136040",
+  "43107873",
+  "43133272",
+  "43127314",
+  "43127295",
+  "43107918",
+  "43127325",
+  "43121021",
+  "43138782"
+ ],
+ "items_unanalysed": [
+  "43137945",
+  "43135942",
+  "43117132",
+  "43133893"
+ ],
+ "items_dropped_over_capacity": [],
+ "retractions": [
+  "43137446",
+  "43126731",
+  "43126142",
+  "43074705",
+  "43004036",
+  "42995666",
+  "43103901",
+  "43098858",
+  "43098823",
+  "43023957",
+  "43013368",
+  "43007245",
+  "43074410",
+  "42998369",
+  "43042480",
+  "43004594",
+  "43004593",
+  "43004592",
+  "43004591"
+ ],
+ "backends": [
+  "web"
+ ],
+ "audit_errors": [
+  {
+   "pmid": "43126704",
+   "level": "error",
+   "issue": "number '37' (core 37) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43126604",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43123036",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43130178",
+   "level": "error",
+   "issue": "number '18' (core 18) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43130178",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43130178",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  },
+  {
+   "pmid": "43126611",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43126605",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43126605",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  },
+  {
+   "pmid": "43119393",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43119393",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  },
+  {
+   "pmid": "43107884",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43136040",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43107918",
+   "level": "error",
+   "issue": "number '12' (core 12) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43127325",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43127325",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  },
+  {
+   "pmid": "43121021",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43121021",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  },
+  {
+   "pmid": "43138782",
+   "level": "error",
+   "issue": "number '30%' in What-it-says: no 30% in the abstract"
+  },
+  {
+   "pmid": "43138782",
+   "level": "error",
+   "issue": "number '36%' in What-it-says: no 36% in the abstract"
+  },
+  {
+   "pmid": "43138782",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43138782",
+   "level": "error",
+   "issue": "number '95%' (core 95) in Caveat is NOT in the abstract"
+  }
+ ],
+ "audit_warnings": [],
+ "dashboards": [
+  "poster"
+ ],
+ "dashboards_reused": [],
+ "email_status": "sent"
+}
