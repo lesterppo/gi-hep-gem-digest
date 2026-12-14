@@ -1,0 +1,66 @@
+{
+ "date": "2026-12-14",
+ "window_days": 14,
+ "date_range": "2026-11-30 to 2026-12-14",
+ "items_analysed": [
+  "43166542",
+  "43161063",
+  "43145531",
+  "43111145",
+  "43160228",
+  "43170296",
+  "43136621",
+  "43044618",
+  "43161707",
+  "43155541",
+  "43161733",
+  "43155527",
+  "43168350",
+  "43167565"
+ ],
+ "items_unanalysed": [],
+ "items_dropped_over_capacity": [],
+ "retractions": [
+  "43137446",
+  "43145295",
+  "43126731",
+  "43126142",
+  "43074705",
+  "43103901",
+  "43098858",
+  "43098823",
+  "43074410",
+  "43042480"
+ ],
+ "backends": [
+  "web"
+ ],
+ "audit_errors": [
+  {
+   "pmid": "43111145",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43155541",
+   "level": "error",
+   "issue": "number '33%' in What-it-says: no 33% in the abstract"
+  },
+  {
+   "pmid": "43161733",
+   "level": "error",
+   "issue": "number '21 studies' (core 21) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43168350",
+   "level": "error",
+   "issue": "number '14%' in What-it-says: no 14% in the abstract"
+  }
+ ],
+ "audit_warnings": [],
+ "dashboards": [
+  "poster"
+ ],
+ "dashboards_reused": [],
+ "email_status": "sent"
+}
