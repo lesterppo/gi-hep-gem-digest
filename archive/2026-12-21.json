@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-21",
+ "window_days": 14,
+ "date_range": "2026-12-07 to 2026-12-21",
+ "items_analysed": [
+  "43192560",
+  "43192559",
+  "43182126",
+  "43197303",
+  "43212474",
+  "43206723",
+  "43181781"
+ ],
+ "items_unanalysed": [],
+ "items_dropped_over_capacity": [],
+ "retractions": [
+  "43205922",
+  "43137446",
+  "43199314",
+  "43145295",
+  "43126731",
+  "43126142",
+  "43202635",
+  "43074705",
+  "43103901",
+  "43098858",
+  "43098823",
+  "43074410"
+ ],
+ "backends": [
+  "web"
+ ],
+ "audit_errors": [
+  {
+   "pmid": "43192559",
+   "level": "error",
+   "issue": "number '95%' (core 95) in What-it-says is NOT in the abstract"
+  },
+  {
+   "pmid": "43182126",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43182126",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43182126",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43182126",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43182126",
+   "level": "error",
+   "issue": "'95% CI' does not appear in the abstract"
+  },
+  {
+   "pmid": "43206723",
+   "level": "error",
+   "issue": "number '95%' in What-it-says: no 95% in the abstract"
+  },
+  {
+   "pmid": "43197303",
+   "level": "error",
+   "issue": "number '95%' in What-it-says: no 95% in the abstract"
+  }
+ ],
+ "audit_warnings": [],
+ "dashboards": [
+  "poster"
+ ],
+ "dashboards_reused": [],
+ "email_status": "sent"
+}
