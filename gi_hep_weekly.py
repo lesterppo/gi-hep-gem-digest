@@ -2378,6 +2378,14 @@ def main() -> int:
             "issue": f"{len(pval_hits)} p-value(s) leaked into the digest "
                      f"text despite the no-p-values rule"})
     analysis["text"] = apply_audit_badges(analysis["text"], verification)
+    try:
+        from society_watch import society_section
+        _soc = society_section()
+        if _soc:
+            analysis["text"] += "\n" + _soc
+            log("society guideline watch section appended")
+    except Exception as e:  # noqa: BLE001
+        log(f"society watch failed (non-fatal): {e}")
     # Archive the audit result alongside the digest: the workflow uploads it
     # and the alert step reads it (the old grep over a never-written .log
     # file was a no-op).
