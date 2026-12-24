@@ -24,12 +24,28 @@ WP = [
     ("HKSGE", "https://hksge.org/wp-json/wp/v2/news_letter_contents?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
     ("NASPGHAN", "https://naspghan.org/wp-json/wp/v2/search?search=guideline&per_page=10"),
     ("SRGH", "https://srgh.ro/wp-json/wp/v2/search?search=ghid&per_page=10"),
+    ("JSGE", "https://www.jsge.or.jp/wp-json/wp/v2/conference_post?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("THASL", "https://thasl.org/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("APSDE", "https://www.apsde.org/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("SAGE", "https://sage.org.ar/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("PTG-E", "https://ptg-e.org.pl/wp-json/wp/v2/search?search=wytyczne&per_page=10"),
+    ("TGD", "https://tgd.org.tr/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("SPG", "https://www.spg.pt/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("HSG", "https://www.hsg.gr/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
+    ("VVGE", "https://www.vvge.be/wp-json/wp/v2/posts?per_page=5&orderby=date&order=desc&_fields=date,title,link"),
 ]
 
 def _get(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=25) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    url = urllib.parse.quote(url, safe=":/?&=[]@!$'()*+,;~%")
+    last = None
+    for _ in range(2):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:
+            last = e
+    raise last
 
 def _clean(t):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t or ""))).strip()
@@ -67,6 +83,43 @@ def fetch_society_items(window_days=WINDOW_DAYS):
                           "url": f"https://www.csge.org.cn/guide/detail/{row.get('id')}", "date": date})
     except Exception as e:
         errors.append(f"CSGE: {type(e).__name__}")
+    # AASLD Drupal JSON:API
+    try:
+        d = _get("https://www.aasld.org/jsonapi/node/practice_guidelines_child?"
+                 "sort=-created&page[limit]=10&fields[node--practice_guidelines_child]=title,created,path")
+        for row in d.get("data") or []:
+            a = row.get("attributes") or {}
+            date = (a.get("created") or "")[:10]
+            if date and datetime.fromisoformat(date).replace(tzinfo=timezone.utc) < cutoff:
+                continue
+            alias = ((a.get("path") or {}).get("alias") or "")
+            items.append({"society": "AASLD", "title": _clean(a.get("title")),
+                          "url": "https://www.aasld.org" + alias if alias else "https://www.aasld.org",
+                          "date": date})
+    except Exception as e:
+        errors.append(f"AASLD: {type(e).__name__}")
+    # ASGE Sitefinity OData ($select mandatory)
+    try:
+        d = _get("https://www.asge.org/api/default/practiceguidelines?"
+                 "$select=Title,PublicationDate,UrlName&$orderby=PublicationDate desc&$top=10")
+        for row in d.get("value") or []:
+            date = (row.get("PublicationDate") or "")[:10]
+            if date and datetime.fromisoformat(date).replace(tzinfo=timezone.utc) < cutoff:
+                continue
+            items.append({"society": "ASGE", "title": _clean(row.get("Title")),
+                          "url": "https://www.asge.org" + ("/" + row["UrlName"].lstrip("/") if row.get("UrlName") else ""),
+                          "date": date})
+    except Exception as e:
+        errors.append(f"ASGE: {type(e).__name__}")
+    # ESGE page JSON: guideline titles embedded in page content
+    try:
+        d = _get("https://www.esge.com/api/live/pages/guidelines")
+        text = json.dumps(d, ensure_ascii=False)
+        for title in sorted(set(re.findall(r"ESGE [^\"]{10,110}Guideline[^\"]{0,40}", text)))[:5]:
+            items.append({"society": "ESGE", "title": _clean(title),
+                          "url": "https://www.esge.com/guidelines", "date": ""})
+    except Exception as e:
+        errors.append(f"ESGE: {type(e).__name__}")
     seen_urls, uniq = set(), []
     for it in sorted(items, key=lambda x: x["date"], reverse=True):
         if it["url"] not in seen_urls:
