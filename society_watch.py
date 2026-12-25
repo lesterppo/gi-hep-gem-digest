@@ -61,6 +61,18 @@ def fetch_society_items(window_days=WINDOW_DAYS):
                 date = (row.get("date") or "")[:10]
                 if not title or not link:
                     continue
+                if not date and row.get("id") and row.get("subtype") and re.search(
+                        r"guideline|guidance|ghid|wytyczne|recommend", title, re.I):
+                    # Search-endpoint rows carry no date, so old guidelines
+                    # (e.g. EASL CPGs from 2025) would pass as "new".
+                    # Enrich by id/subtype, fail-soft to the title filter.
+                    rest = {"post": "posts", "page": "pages"}.get(row["subtype"], row["subtype"])
+                    try:
+                        base = url.split("/wp-json")[0]
+                        date = (_get(f"{base}/wp-json/wp/v2/{rest}/{row['id']}?_fields=date")
+                                .get("date") or "")[:10]
+                    except Exception:
+                        pass
                 if not date and not re.search(r"clinical practice guideline|guideline.*20\d\d", title, re.I):
                     continue  # undated search noise
                 if date:

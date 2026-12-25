@@ -28,3 +28,27 @@ def test_only_shown_marked_and_generic_url_keyed_by_title(monkeypatch, tmp_path)
     # remaining 5 unshown items are still fresh next run, and same-URL
     # items do not suppress each other
     assert sw.society_section().count("ESGE Guideline") == 5
+def test_search_rows_enriched_and_window_filtered(monkeypatch):
+    # Search-endpoint rows have no date: an old EASL-style CPG must be
+    # dated by id/subtype enrichment and dropped by the window, a
+    # recent one kept with its date.
+    from datetime import datetime, timedelta, timezone
+    recent = (datetime.now(timezone.utc) - timedelta(days=2)).date().isoformat()
+    def fake_get(url):
+        if "/search?" in url:
+            return [
+                {"id": 1, "subtype": "post", "title": "New Clinical Practice Guidelines on TIPS",
+                 "url": "https://easl.eu/old"},
+                {"id": 2, "subtype": "post", "title": "New Clinical Practice Guidelines on MASLD",
+                 "url": "https://easl.eu/new"},
+            ]
+        if url.endswith("/posts/1?_fields=date"):
+            return {"date": "2025-04-02T15:09:33"}
+        if url.endswith("/posts/2?_fields=date"):
+            return {"date": recent + "T09:00:00"}
+        raise RuntimeError("unavailable")
+    monkeypatch.setattr(sw, "_get", fake_get)
+    monkeypatch.setattr(sw, "WP", [("EASL", "https://easl.eu/wp-json/wp/v2/search?search=guideline&per_page=10")])
+    items, errors = sw.fetch_society_items()
+    assert [i["url"] for i in items] == ["https://easl.eu/new"]
+    assert items[0]["date"] == recent
