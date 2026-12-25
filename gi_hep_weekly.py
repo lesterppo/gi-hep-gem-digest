@@ -2338,17 +2338,31 @@ def main() -> int:
 
     if not todo:
         log("Nothing new since the last run — informational email only")
+        _soc = ""
+        try:
+            from society_watch import society_section
+            _soc = society_section(mark_seen=False)
+        except Exception as e:  # noqa: BLE001
+            log(f"society watch failed (non-fatal): {e}")
         body = render_email(
             date_label,
             "## Week in focus\n- No new guidelines, consensus statements or "
             "clinical studies were newly indexed for this window "
-            "(everything fetched was already reported in a previous run).",
+            "(everything fetched was already reported in a previous run)."
+            + ("\n" + _soc if _soc else ""),
             [], [], [], "no new items", retractions=retractions)
         subj = f"GI & Hepatology Weekly — no new items {date_label}"
+        if _soc:
+            subj = f"GI & Hepatology Weekly — society guideline watch {date_label}"
         if retractions:
             subj = (f"GI & Hepatology Weekly — no new items, "
                     f"{len(retractions)} correction(s) {date_label}")
-        send_email(subj, body)
+        if send_email(subj, body) == "sent" and _soc:
+            try:
+                from society_watch import commit_society_seen
+                commit_society_seen()
+            except Exception as e:  # noqa: BLE001
+                log(f"society seen-commit failed (non-fatal): {e}")
         return 0
 
     analysis = analyze(todo)
@@ -2380,7 +2394,11 @@ def main() -> int:
     analysis["text"] = apply_audit_badges(analysis["text"], verification)
     try:
         from society_watch import society_section
-        _soc = society_section()
+        # mark_seen=False: society items are only marked seen after the
+        # email actually sends (commit_society_seen below), matching the
+        # PMID seen-cache rule. A dry run / WARN / failed send keeps them
+        # fresh for the next run instead of losing them.
+        _soc = society_section(mark_seen=False)
         if _soc:
             analysis["text"] += "\n" + _soc
             log("society guideline watch section appended")
@@ -2462,6 +2480,11 @@ def main() -> int:
     status = send_email(subj, body, imgs, cids)
 
     if status == "sent":
+        try:
+            from society_watch import commit_society_seen
+            commit_society_seen()
+        except Exception as e:  # noqa: BLE001
+            log(f"society seen-commit failed (non-fatal): {e}")
         for it in todo:
             seen[it["pmid"]] = date_label
         seen = _prune_seen(seen)

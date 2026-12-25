@@ -120,11 +120,20 @@ def fetch_society_items(window_days=WINDOW_DAYS):
                           "url": "https://www.esge.com/guidelines", "date": ""})
     except Exception as e:
         errors.append(f"ESGE: {type(e).__name__}")
-    seen_urls, uniq = set(), []
+    seen_keys, uniq = set(), []
     for it in sorted(items, key=lambda x: x["date"], reverse=True):
-        if it["url"] not in seen_urls:
-            seen_urls.add(it["url"]); uniq.append(it)
+        if _key(it) not in seen_keys:
+            seen_keys.add(_key(it)); uniq.append(it)
     return uniq, errors
+
+def _key(item):
+    """Dedupe key. Generic landing-page URLs (ESGE guidelines page, AASLD
+    root fallback) are shared by every item, so key those by title too —
+    otherwise the first item seen suppresses all later ones forever."""
+    url = item["url"]
+    if url.rstrip("/").endswith(("/guidelines", "aasld.org")):
+        return url + "#" + item["title"]
+    return url
 
 def _load_seen():
     try:
@@ -132,20 +141,41 @@ def _load_seen():
     except Exception:
         return set()
 
+_pending_keys = []
+
+def commit_society_seen():
+    """Persist keys from the last society_section(mark_seen=False) call.
+    Call only after the digest email actually sent — same rule the PMID
+    seen-cache follows. Never raises."""
+    global _pending_keys
+    try:
+        if _pending_keys:
+            seen = _load_seen()
+            os.makedirs(os.path.dirname(STATE), exist_ok=True)
+            json.dump(sorted(seen | set(_pending_keys)), open(STATE, "w"))
+            _pending_keys = []
+    except Exception:
+        pass
+
 def society_section(mark_seen=True):
-    """Markdown section of NEW society items, or '' if none. Never raises."""
+    """Markdown section of NEW society items, or '' if none. Never raises.
+    mark_seen=False defers persistence to commit_society_seen(), so a
+    dry run / failed analysis / failed send does not lose the items.
+    Only items actually shown (first 15) are ever marked seen."""
+    global _pending_keys
     try:
         items, errors = fetch_society_items()
         seen = _load_seen()
-        fresh = [i for i in items if i["url"] not in seen]
-        if mark_seen and fresh:
-            os.makedirs(os.path.dirname(STATE), exist_ok=True)
-            json.dump(sorted(seen | {i["url"] for i in fresh}), open(STATE, "w"))
+        fresh = [i for i in items if _key(i) not in seen]
+        shown = fresh[:15]
+        _pending_keys = [_key(i) for i in shown]
+        if mark_seen:
+            commit_society_seen()
         if not fresh:
             return ""
         lines = ["", "## Society guideline watch",
                  "_New society guideline/news items (metadata + links; read the full guideline before clinical use)._", ""]
-        for i in fresh[:15]:
+        for i in shown:
             lines.append(f"- **{i['society']}** {i['date']} [{i['title']}]({i['url']})")
         if errors:
             lines.append(f"\n_Sources unavailable this run: {', '.join(errors)}._")
