@@ -5,6 +5,9 @@ Checks, per item:
   * PMID/journal/type pairing (block metadata vs PubMed record)
   * every number the block states (percentages, CIs, OR/HR/RR, N, counts)
     must appear in the source abstract (formatting-normalised)
+  * a stated "A vs B" numeric pair must not reverse the abstract's order
+    (both numbers present but swapped is a semantic error an existence
+    check cannot catch -- cf. arXiv:2612.40769 "All Gates Green")
   * the block must not be missing a What-it-says / Practice-impact / Caveat line
 
 Usage: python3 digest_audit.py <digest.md> [<digest2.md> ...] [--json out.json]
@@ -213,6 +216,36 @@ def _check_numbers(pmid: str, text: str, ab: str, findings: list,
                              f"abstract"})
 
 
+VS_PAIR_RE = re.compile(
+    r"(\d+(?:\.\d+)?)\s*%?\s*(?:vs\.?|versus)\s*(\d+(?:\.\d+)?)\s*%?",
+    re.I)
+
+
+def _check_vs_pairs(pmid: str, text: str, ab: str, findings: list,
+                    where: str) -> None:
+    """Flag a stated "A vs B" pair whose order reverses the abstract's.
+
+    Existence checks pass when both numbers are real but assigned to the
+    wrong arms ("65.2% vs 55.0%" stated as "55.0% vs 65.2%"). Only flag
+    when the abstract itself pairs the same two numbers with vs/versus in
+    the opposite order and never in the stated order -- a summary may
+    legitimately reorder arms it names explicitly, so this is a warn for
+    human review, not an error.
+    """
+    text_n = norm(text)
+    ab_pairs = {(a, b) for a, b in VS_PAIR_RE.findall(ab)}
+    if not ab_pairs:
+        return
+    for a, b in VS_PAIR_RE.findall(text_n):
+        if a == b:
+            continue
+        if (b, a) in ab_pairs and (a, b) not in ab_pairs:
+            findings.append({
+                "pmid": pmid, "level": "warn",
+                "issue": f"pair '{a} vs {b}' in {where} reverses the "
+                         f"abstract's '{b} vs {a}' -- check arm assignment"})
+
+
 def audit(blocks: list, src: dict, truncated: dict | None = None,
           focus: list | None = None) -> list:
     """Trace digest numbers back to their PubMed abstracts.
@@ -263,6 +296,7 @@ def audit(blocks: list, src: dict, truncated: dict | None = None,
                              ("caveat", "Caveat")):
             if b.get(field):
                 _check_numbers(b["pmid"], b[field], ab, findings, label)
+                _check_vs_pairs(b["pmid"], b[field], ab, findings, label)
         # confidence levels must not be invented/altered. Normalize phrasing
         # variants first: abstracts write "95% confidence interval(s)",
         # "95%CI", "95 % CI" as often as the canonical "95% CI" (live 09-21:
@@ -289,6 +323,7 @@ def audit(blocks: list, src: dict, truncated: dict | None = None,
             if trunc is not None else \
             norm(rec.get("abstract", "")) + " " + norm(rec.get("title", ""))
         _check_numbers(fb["pmid"], fb["text"], ab, findings, "Week in focus")
+        _check_vs_pairs(fb["pmid"], fb["text"], ab, findings, "Week in focus")
     return findings
 
 
