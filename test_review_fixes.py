@@ -294,5 +294,28 @@ check("focus audit: genuinely untraced focus number still flagged",
       any("99%" in f["issue"] for f in fb_bad_errs),
       str([f["issue"] for f in fb_bad_errs]))
 
+print("== digest_audit: reversed vs-pair (semantic gate, 2026-12-26) ==")
+vs_src = {"40333333": {"journal": "Gut",
+                       "abstract": "Sensitivity was 65.2% vs 55.0% for the "
+                                   "modified strategy.",
+                       "title": "CEUS LI-RADS", "pubtypes": []}}
+def vs_blk(what):
+    return {"pmid": "40333333",
+            "raw": "### CEUS LI-RADS\n- **Citation**: Gut - PMID 40333333",
+            "title": "CEUS LI-RADS", "what": what,
+            "impact": "x", "caveat": "y"}
+f_ok = da.audit([vs_blk("Sensitivity 65.2% vs 55.0%.")], vs_src)
+check("vs-pair in abstract order: no reversal warn",
+      not any("reverses" in f["issue"] for f in f_ok),
+      str([f["issue"] for f in f_ok]))
+f_rev = da.audit([vs_blk("Sensitivity 55.0% vs 65.2%.")], vs_src)
+check("vs-pair reversed vs abstract: warn raised",
+      any("reverses" in f["issue"] and f["level"] == "warn"
+          for f in f_rev),
+      str([f["issue"] for f in f_rev]))
+check("reversed pair is warn not error (arms may be named)",
+      not any("reverses" in f["issue"] and f["level"] == "error"
+              for f in f_rev))
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
